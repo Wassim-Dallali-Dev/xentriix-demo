@@ -1,6 +1,6 @@
-# Property Motion - Full Stack Demo
 
-A full-stack property management application built with React TypeScript, Express TypeScript, and MySQL.
+
+# application built with React TypeScript, Express TypeScript, and MySQL.
 
 ## Features
 
