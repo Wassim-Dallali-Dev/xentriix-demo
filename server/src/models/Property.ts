@@ -1,82 +1,88 @@
-import pool from '../config/db.js';
-import { Property } from '../types/index.js';
+import { AppDataSource } from '../config/dataSource.js';
+import Property from '../entities/Property.js';
+import { PropertyStatus } from '../entities/Property.js';
+import { Property as PropertyType } from '../types/index.js';
 
-export const getAllProperties = async (userId: number): Promise<Property[]> => {
-  const [properties] = await pool.execute(
-    'SELECT * FROM properties WHERE user_id = ? ORDER BY created_at DESC',
-    [userId]
-  ) as any;
-
-  return properties;
+const convertEntityToType = (entity: Property): PropertyType => {
+  return {
+    id: entity.id,
+    user_id: entity.user_id,
+    property_name: entity.property_name,
+    address: entity.address,
+    city: entity.city,
+    country: entity.country,
+    post_code: entity.post_code,
+    property_reference: entity.property_reference,
+    property_value: entity.property_value,
+    property_type: entity.property_type,
+    access_property: entity.access_property,
+    property_status: entity.property_status as 'Sale' | 'Let',
+    dimension: entity.dimension,
+    bedrooms: entity.bedrooms,
+    bathrooms: entity.bathrooms,
+    floors: entity.floors,
+    parking: entity.parking,
+    garden: entity.garden,
+    garage: entity.garage,
+    marketing_percentage: entity.marketing_percentage,
+    compliance_percentage: entity.compliance_percentage,
+    image_url: entity.image_url,
+  };
 };
 
-export const getPropertyById = async (id: number, userId: number): Promise<Property | null> => {
-  const [properties] = await pool.execute(
-    'SELECT * FROM properties WHERE id = ? AND user_id = ?',
-    [id, userId]
-  ) as any;
+export const getAllProperties = async (userId: number): Promise<PropertyType[]> => {
+  const propertyRepository = AppDataSource.getRepository(Property);
+  
+  const properties = await propertyRepository.find({
+    where: { user_id: userId },
+    order: { created_at: 'DESC' },
+  });
 
-  return properties[0] || null;
+  return properties.map(convertEntityToType);
 };
 
-export const createProperty = async (property: Omit<Property, 'id' | 'created_at' | 'updated_at'>): Promise<Property> => {
-  const {
-    user_id,
-    property_name,
-    address,
-    city,
-    country,
-    post_code,
-    property_reference,
-    property_value,
-    property_type,
-    access_property,
-    property_status,
-    dimension,
-    bedrooms,
-    bathrooms,
-    floors,
-    parking,
-    garden,
-    garage,
-    marketing_percentage,
-    compliance_percentage,
-    image_url,
-  } = property;
+export const getPropertyById = async (id: number, userId: number): Promise<PropertyType | null> => {
+  const propertyRepository = AppDataSource.getRepository(Property);
+  
+  const property = await propertyRepository.findOne({
+    where: { id, user_id: userId },
+  });
 
-  const [result] = await pool.execute(
-    `INSERT INTO properties (
-      user_id, property_name, address, city, country, post_code,
-      property_reference, property_value, property_type, access_property,
-      property_status, dimension, bedrooms, bathrooms, floors,
-      parking, garden, garage, marketing_percentage, compliance_percentage, image_url
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [
-      user_id,
-      property_name,
-      address,
-      city,
-      country,
-      post_code,
-      property_reference || null,
-      property_value || null,
-      property_type || null,
-      access_property || null,
-      property_status,
-      dimension || null,
-      bedrooms || null,
-      bathrooms || null,
-      floors || null,
-      parking,
-      garden,
-      garage,
-      marketing_percentage,
-      compliance_percentage,
-      image_url || null,
-    ]
-  ) as any;
+  if (!property) {
+    return null;
+  }
 
-  const newProperty = await getPropertyById(result.insertId, user_id);
-  return newProperty!;
+  return convertEntityToType(property);
+};
+
+export const createProperty = async (property: Omit<PropertyType, 'id' | 'created_at' | 'updated_at'>): Promise<PropertyType> => {
+  const propertyRepository = AppDataSource.getRepository(Property);
+  
+  const newProperty = propertyRepository.create({
+    user_id: property.user_id,
+    property_name: property.property_name,
+    address: property.address,
+    city: property.city,
+    country: property.country,
+    post_code: property.post_code,
+    property_reference: property.property_reference,
+    property_value: property.property_value,
+    property_type: property.property_type,
+    access_property: property.access_property,
+    property_status: property.property_status === 'Sale' ? PropertyStatus.SALE : PropertyStatus.LET,
+    dimension: property.dimension,
+    bedrooms: property.bedrooms,
+    bathrooms: property.bathrooms,
+    floors: property.floors,
+    parking: property.parking,
+    garden: property.garden,
+    garage: property.garage,
+    marketing_percentage: property.marketing_percentage,
+    compliance_percentage: property.compliance_percentage,
+    image_url: property.image_url,
+  });
+
+  const savedProperty = await propertyRepository.save(newProperty);
+  return convertEntityToType(savedProperty);
 };
 

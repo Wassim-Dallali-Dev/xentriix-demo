@@ -1,3 +1,4 @@
+import 'reflect-metadata';
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
@@ -10,6 +11,8 @@ import authRoutes from './routes/auth.js';
 import dashboardRoutes from './routes/dashboard.js';
 import propertyRoutes from './routes/properties.js';
 import { validateEnv, getEnvConfig } from './utils/envValidator.js';
+import { AppDataSource } from './config/dataSource.js';
+import logger from './utils/logger.js';
 
 dotenv.config();
 
@@ -28,6 +31,19 @@ const __dirname = dirname(__filename);
 
 const app = express();
 const PORT = parseInt(env.PORT, 10);
+
+// Initialize TypeORM DataSource
+const initializeDatabase = async () => {
+  try {
+    await AppDataSource.initialize();
+    logger.info('Database connection established successfully');
+  } catch (error) {
+    logger.error('Error initializing database', error instanceof Error ? error : new Error(String(error)), {
+      context: 'Database initialization',
+    });
+    process.exit(1);
+  }
+};
 
 // Ensure uploads directory exists
 const uploadsDir = path.join(__dirname, '../uploads');
@@ -56,7 +72,19 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'OK' });
 });
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+// Start server
+const startServer = async () => {
+  await initializeDatabase();
+  
+  app.listen(PORT, () => {
+    logger.info(`Server running on port ${PORT}`);
+  });
+};
+
+startServer().catch((error) => {
+  logger.error('Failed to start server', error instanceof Error ? error : new Error(String(error)), {
+    context: 'Server startup',
+  });
+  process.exit(1);
 });
 

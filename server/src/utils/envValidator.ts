@@ -27,10 +27,11 @@ const requiredEnvVars = [
 
 export const validateEnv = (): void => {
   const missing: string[] = [];
+  const nodeEnv = process.env.NODE_ENV || 'development';
 
   for (const envVar of requiredEnvVars) {
     // Allow empty string for DB_PASSWORD in development (common for local MySQL)
-    if (envVar === 'DB_PASSWORD' && process.env.NODE_ENV !== 'production') {
+    if (envVar === 'DB_PASSWORD' && nodeEnv !== 'production') {
       // Allow empty string, but the variable must be defined
       if (process.env[envVar] === undefined) {
         missing.push(envVar);
@@ -48,7 +49,7 @@ export const validateEnv = (): void => {
   }
 
   // Warn if using default/weak secrets in production
-  if (process.env.NODE_ENV === 'production') {
+  if (nodeEnv === 'production') {
     if (process.env.JWT_SECRET?.includes('your-secret-key') || 
         process.env.JWT_SECRET?.includes('change-in-production')) {
       throw new Error(
@@ -68,7 +69,7 @@ export const getEnvConfig = (): EnvConfig => {
   return {
     DB_HOST: process.env.DB_HOST!,
     DB_USER: process.env.DB_USER!,
-    DB_PASSWORD: process.env.DB_PASSWORD!,
+    DB_PASSWORD: process.env.DB_PASSWORD || '', // Allow empty string
     DB_NAME: process.env.DB_NAME!,
     JWT_SECRET: process.env.JWT_SECRET!,
     JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET!,

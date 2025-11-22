@@ -1,5 +1,6 @@
-import pool from '../config/db.js';
-import { User } from '../types/index.js';
+import { AppDataSource } from '../config/dataSource.js';
+import User from '../entities/User.js';
+import { User as UserType } from '../types/index.js';
 
 export const createUser = async (
   businessName: string,
@@ -7,35 +8,69 @@ export const createUser = async (
   postCode: string,
   email: string,
   hashedPassword: string
-): Promise<User> => {
-  const [result] = await pool.execute(
-    'INSERT INTO users (business_name, office_address, post_code, email, password) VALUES (?, ?, ?, ?, ?)',
-    [businessName, officeAddress, postCode, email, hashedPassword]
-  ) as any;
+): Promise<UserType> => {
+  const userRepository = AppDataSource.getRepository(User);
+  
+  const newUser = userRepository.create({
+    business_name: businessName,
+    office_address: officeAddress,
+    post_code: postCode,
+    email: email,
+    password: hashedPassword,
+  });
 
-  const [users] = await pool.execute(
-    'SELECT id, business_name, office_address, post_code, email FROM users WHERE id = ?',
-    [result.insertId]
-  ) as any;
+  const savedUser = await userRepository.save(newUser);
 
-  return users[0];
+  // Return user without password
+  return {
+    id: savedUser.id,
+    business_name: savedUser.business_name,
+    office_address: savedUser.office_address,
+    post_code: savedUser.post_code,
+    email: savedUser.email,
+  };
 };
 
-export const getUserByEmail = async (email: string): Promise<User | null> => {
-  const [users] = await pool.execute(
-    'SELECT * FROM users WHERE email = ?',
-    [email]
-  ) as any;
+export const getUserByEmail = async (email: string): Promise<UserType | null> => {
+  const userRepository = AppDataSource.getRepository(User);
+  
+  const user = await userRepository.findOne({
+    where: { email },
+  });
 
-  return users[0] || null;
+  if (!user) {
+    return null;
+  }
+
+  // Return user with password for authentication
+  return {
+    id: user.id,
+    business_name: user.business_name,
+    office_address: user.office_address,
+    post_code: user.post_code,
+    email: user.email,
+    password: user.password,
+  };
 };
 
-export const getUserById = async (id: number): Promise<User | null> => {
-  const [users] = await pool.execute(
-    'SELECT id, business_name, office_address, post_code, email FROM users WHERE id = ?',
-    [id]
-  ) as any;
+export const getUserById = async (id: number): Promise<UserType | null> => {
+  const userRepository = AppDataSource.getRepository(User);
+  
+  const user = await userRepository.findOne({
+    where: { id },
+    select: ['id', 'business_name', 'office_address', 'post_code', 'email'],
+  });
 
-  return users[0] || null;
+  if (!user) {
+    return null;
+  }
+
+  return {
+    id: user.id,
+    business_name: user.business_name,
+    office_address: user.office_address,
+    post_code: user.post_code,
+    email: user.email,
+  };
 };
 
