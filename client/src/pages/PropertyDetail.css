@@ -53,7 +53,8 @@
 }
 
 .property-detail-header p {
-  width: 554px;
+  max-width: 554px;
+  width: 100%;
   font-family: 'Work Sans';
   font-style: normal;
   font-weight: 500;
@@ -206,7 +207,8 @@
 }
 
 .property-detail-address {
-  width: 256px;
+  max-width: 256px;
+  width: 100%;
   font-family: 'Work Sans';
   font-style: normal;
   font-weight: 500;
@@ -337,8 +339,9 @@
   align-items: flex-start;
   padding: 0px;
   gap: 8px;
-  width: 352px;
-  flex: none;
+  min-width: 200px;
+  max-width: 352px;
+  flex: 1;
   flex-grow: 1;
 }
 
@@ -385,7 +388,7 @@
   justify-content: space-between;
   align-items: flex-start;
   padding: 0px;
-  gap: 522px;
+  gap: 60px;
   width: 100%;
   flex: none;
   order: 2;
@@ -401,8 +404,10 @@
   padding: 0px;
   gap: 40px;
   margin: 0 auto;
-  width: 361px;
-  flex: none;
+  min-width: 300px;
+  max-width: 361px;
+  width: 100%;
+  flex: 1;
   flex-grow: 0;
 }
 
@@ -465,7 +470,8 @@
   align-items: center;
   padding: 0px;
   gap: 80px;
-  width: 361px;
+  width: 100%;
+  max-width: 361px;
   flex: none;
   order: 2;
   flex-grow: 0;
@@ -521,7 +527,18 @@
 }
 
 /* Responsive Design */
-/* Responsive Design */
+
+/* Large Desktop (1440px and above) */
+@media (min-width: 1440px) {
+  .property-progress-charts {
+    gap: 120px;
+    justify-content: center;
+  }
+  
+  .progress-chart-card {
+    max-width: 361px;
+  }
+}
 
 /* Desktop (1024px - 1439px) */
 @media (max-width: 1439px) {
@@ -535,7 +552,23 @@
   }
   
   .property-progress-charts {
+    gap: 40px;
+    justify-content: space-around;
+  }
+  
+  .progress-chart-card {
+    max-width: 320px;
+    min-width: 280px;
+  }
+  
+  .chart-legend {
     gap: 60px;
+    max-width: 100%;
+  }
+  
+  .detail-item {
+    max-width: 300px;
+    min-width: 180px;
   }
 }
 
