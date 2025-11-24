@@ -32,6 +32,7 @@ const AddProperty: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [showCustomValue, setShowCustomValue] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
@@ -39,7 +40,15 @@ const AddProperty: React.FC = () => {
       const checked = (e.target as HTMLInputElement).checked;
       setFormData({ ...formData, [name]: checked });
     } else {
-      setFormData({ ...formData, [name]: value });
+      if (name === 'property_value' && value === 'Other') {
+        setShowCustomValue(true);
+        setFormData({ ...formData, [name]: '' });
+      } else if (name === 'property_value' && value !== 'Other') {
+        setShowCustomValue(false);
+        setFormData({ ...formData, [name]: value });
+      } else {
+        setFormData({ ...formData, [name]: value });
+      }
     }
     if (errors[name]) {
       setErrors({ ...errors, [name]: '' });
@@ -304,6 +313,7 @@ const AddProperty: React.FC = () => {
               <div className="form-section">
                 <label>Details</label>
                 <div className="form-row">
+                <div className="select-wrapper">
                   <input
                     type="text"
                     name="property_reference"
@@ -311,17 +321,37 @@ const AddProperty: React.FC = () => {
                     value={formData.property_reference}
                     onChange={handleChange}
                   />
-                  <div className="select-wrapper property-value-wrapper">
-                    <div className="property-value-input">
-                      <span className="currency-symbol">£</span>
+                  </div>
+                  <div className="select-wrapper">
+                    {showCustomValue ? (
                       <input
                         type="text"
                         name="property_value"
                         placeholder="Property value"
                         value={formData.property_value}
                         onChange={handleChange}
+                        onBlur={() => {
+                          if (!formData.property_value) {
+                            setShowCustomValue(false);
+                          }
+                        }}
                       />
-                    </div>
+                    ) : (
+                      <select name="property_value" className="select-wrapper" value={formData.property_value} onChange={handleChange}>
+                        <option value="">Property value</option>
+                        <option value="50,000">£50,000</option>
+                        <option value="100,000">£100,000</option>
+                        <option value="150,000">£150,000</option>
+                        <option value="200,000">£200,000</option>
+                        <option value="250,000">£250,000</option>
+                        <option value="300,000">£300,000</option>
+                        <option value="400,000">£400,000</option>
+                        <option value="500,000">£500,000</option>
+                        <option value="750,000">£750,000</option>
+                        <option value="1,000,000">£1,000,000</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    )}
                     <FaChevronDownSelect className="select-chevron" />
                   </div>
                 </div>
